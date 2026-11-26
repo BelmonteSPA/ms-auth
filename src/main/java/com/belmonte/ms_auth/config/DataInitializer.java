@@ -17,9 +17,10 @@ import java.util.List;
  * Carga usuarios 100% sintéticos (el anexo prohíbe usar datos reales).
  * Solo corre en el perfil "dev" y únicamente si la tabla está vacía.
  *
- * Crea 1 administrador, un usuario por cada pasajero de ms-pasajeros (ids 1..100)
+ * Crea 2 administradores, un usuario por cada pasajero de ms-pasajeros (ids 1..100)
  * y uno por cada conductor de ms-conductores (ids 1..20). Los emails coinciden con los
- * de los datos de prueba de esos servicios (pasajeroN@ejemplo.test, conductorN@ejemplo.test).
+ * de los datos de prueba de esos servicios (pasajeroN@ejemplo.test, conductorN@ejemplo.test)
+ * y con las cuentas de la app Android (admin@, pasajero@ y conductor@belmonte.cl).
  */
 @Slf4j
 @Configuration
@@ -33,6 +34,7 @@ public class DataInitializer {
     private static final String PASSWORD_ADMIN = "Admin1234!";
     private static final String PASSWORD_PASAJERO = "Pasajero1234!";
     private static final String PASSWORD_CONDUCTOR = "Conductor1234!";
+    private static final String PASSWORD_APP = "123";
 
     @Bean
     CommandLineRunner cargarUsuarios(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
@@ -49,11 +51,19 @@ public class DataInitializer {
             List<Usuario> usuarios = new ArrayList<>();
             usuarios.add(new Usuario(null, "admin@belmonte.test", hashAdmin, Rol.ADMIN, null, true));
 
-            for (int i = 1; i <= TOTAL_PASAJEROS; i++) {
+            //Cuentas de prueba de la app Android (DataP): misma clave "123" que usa la app.
+            //pasajero@belmonte.cl es el pasajero 1 y conductor@belmonte.cl el conductor 1.
+            String hashApp = passwordEncoder.encode(PASSWORD_APP);
+            usuarios.add(new Usuario(null, "admin@belmonte.cl", hashApp, Rol.ADMIN, null, true));
+            usuarios.add(new Usuario(null, "pasajero@belmonte.cl", hashApp, Rol.PASAJERO, 1L, true));
+            usuarios.add(new Usuario(null, "conductor@belmonte.cl", hashApp, Rol.CONDUCTOR, 1L, true));
+
+            //desde el 2 porque el 1 ya quedo asociado a las cuentas de la app
+            for (int i = 2; i <= TOTAL_PASAJEROS; i++) {
                 usuarios.add(new Usuario(
                         null, "pasajero" + i + "@ejemplo.test", hashPasajero, Rol.PASAJERO, (long) i, true));
             }
-            for (int i = 1; i <= TOTAL_CONDUCTORES; i++) {
+            for (int i = 2; i <= TOTAL_CONDUCTORES; i++) {
                 usuarios.add(new Usuario(
                         null, "conductor" + i + "@ejemplo.test", hashConductor, Rol.CONDUCTOR, (long) i, true));
             }
